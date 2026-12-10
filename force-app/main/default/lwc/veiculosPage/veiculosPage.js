@@ -33,7 +33,7 @@ export default class VeiculosPage extends LightningElement {
             return;
         } 
 
-        //enviar os dados para a classe apex
+        // Enviar os dados para a classe apex
         salvarVeiculoController({veiculo: dadosVeiculo})
             .then(resultado => {
                 if(resultado.sucesso === true){
@@ -74,8 +74,10 @@ export default class VeiculosPage extends LightningElement {
 
     detalheVeiculo(event){
         this.veiculoSelecionadoId = event.currentTarget.dataset.key;
+        console.log(`ID: ${this.veiculoSelecionadoId}`);
         
-        exibirDetalhes({id: veiculoSelecionadoId})
+        
+        exibirDetalhes({id: this.veiculoSelecionadoId})
             .then(detalhes => {
                 return DetailModal.open({
                     infoList: detalhes
@@ -83,23 +85,27 @@ export default class VeiculosPage extends LightningElement {
             })
             .then((resultado) => {
                 console.log('Retorno do modal:', resultado);
+
+                if(!resultado){
+                    return;
+                }
+                // Atualizar registro
+                const retorno = atualizarVeiculo({veicAtualizado: resultado});
+                // Toast de sucesso
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Registro atualizado!',
+                        message: retorno,
+                        variant: 'success'
+                    })
+                );
             })
             .catch(error => {
                 this.dispatchEvent(new ShowToastEvent({
                     title: 'Erro ao exibir detalhes.',
-                    message: 'Não foi possível exibir os detalhes desse veículo.',
+                    message: error.body?.message || error.message,
                     variant: 'error'
                 }));
-                console.log(error.body?.message || error.message);
             });
     }
-    handleAtualizarVeiculo(event){
-        const {campo, valor} = event.detail;
-        this.veicAtualizado = {...this.veicAtualizado,
-            [campo]: valor
-        };
-        
-            
-    }
-
 }

@@ -39,8 +39,7 @@ public with sharing class VeiculoService {
             List<Veiculo__c> veiculos = [
                 SELECT Id, Marca__c, Modelo__c, Ano__c, Valor__c
                 FROM Veiculo__c
-                WHERE CreatedDate = LAST_N_DAYS:7
-                ORDER BY CreatedDate Desc
+                LIMIT 10
             ];
             return veiculos;
         } catch (Exception e) {
@@ -50,22 +49,25 @@ public with sharing class VeiculoService {
     }
 
     public static Veiculo__c exibirDetalhes(String id){
-        try {
-            Veiculo__c veiculo = new Veiculo__c();
+        Veiculo__c veiculo = new Veiculo__c();
+        try {       
             veiculo = [
                 SELECT Id, Marca__c, Modelo__c, Versao__c, Valor__c, Ano__c, Descricao__c, Hibrido_Eletrico__c, Motor__c, Variacao__c
                 FROM Veiculo__c
                 WHERE Id = :id
             ];
-            return veiculo;
+            if(veiculo != null){
+                return veiculo;
+            } else {
+                throw new AuraHandledException('Veículo não encontrado.');
+            }
         } catch (DmlException e) {
             throw new AuraHandledException(e.getMessage());
         }
     }
 
-    public static String atualizarVeiculo(String id, Veiculo__c veicAtualizado){
+    public static String atualizarVeiculo(Veiculo__c veicAtualizado){
         //Atualiza somente os campos recebidos.
-        veicAtualizado.Id = id;
         try {
             update veicAtualizado;
             return 'Veículo atualizado com sucesso.';

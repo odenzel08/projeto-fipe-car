@@ -9,12 +9,12 @@ public with sharing class VeiculoController {
     public static List<Veiculo__c> buscarVeiculosController(){
         return VeiculoService.buscarTodosVeiculos();
     }
-    @AuraEnabled
+    @AuraEnabled(cacheable=true)
     public static Veiculo__c exibirDetalhesController(String id){
         return VeiculoService.exibirDetalhes(id);
     }
     @AuraEnabled
-    public static String atualizarVeiculoController(String id, Veiculo__c veicAtualizado){
-        return VeiculoService.atualizarVeiculo(id, veicAtualizado);
+    public static String atualizarVeiculoController(Veiculo__c veicAtualizado){
+        return VeiculoService.atualizarVeiculo(veicAtualizado);
     }
 }
